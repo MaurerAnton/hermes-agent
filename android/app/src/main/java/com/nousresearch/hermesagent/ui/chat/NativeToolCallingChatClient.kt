@@ -47,6 +47,7 @@ class NativeToolCallingChatClient(
         sessionId: String,
         userText: String,
         userContentParts: List<ChatContentPart> = emptyList(),
+        llmTimeoutMs: Long = NATIVE_TOOL_GENERATION_TIMEOUT_MS,
     ): Result {
         val normalizedBaseUrl = baseUrl.trimEnd('/')
         require(normalizedBaseUrl.startsWith("http://") || normalizedBaseUrl.startsWith("https://")) {
@@ -80,6 +81,7 @@ class NativeToolCallingChatClient(
             messages = messages,
             toolSpecs = initialToolSpecs,
             maxTokens = NATIVE_TOOL_MAX_TOKENS,
+            timeoutMs = llmTimeoutMs,
         )
 
         repeat(MAX_NATIVE_TOOL_ROUNDS) {
@@ -117,6 +119,7 @@ class NativeToolCallingChatClient(
                     messages = messages,
                     toolSpecs = initialToolSpecs,
                     maxTokens = NATIVE_TOOL_MAX_TOKENS,
+                    timeoutMs = llmTimeoutMs,
                 )
             } catch (error: Exception) {
                 if (externalActivityHandoff) {

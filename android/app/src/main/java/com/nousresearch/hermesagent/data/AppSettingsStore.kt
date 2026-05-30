@@ -12,6 +12,7 @@ data class AppSettings(
     val portalEnabled: Boolean = true,
     val onDeviceBackend: String = "none",
     val liteRtLmSpeculativeDecodingMode: String = "auto",
+    val llmTimeoutSeconds: Int = 300,
     val languageTag: String = "en",
     val chatDisplayMode: String = "compact",
     val keywordHighlightingEnabled: Boolean = true,
@@ -40,6 +41,7 @@ class AppSettingsStore(context: Context) {
                 KEY_LITERT_LM_SPECULATIVE_DECODING_MODE,
                 "auto",
             ).orEmpty(),
+            llmTimeoutSeconds = preferences.getInt(KEY_LLM_TIMEOUT_SECONDS, 300),
             languageTag = preferences.getString(KEY_LANGUAGE_TAG, "en").orEmpty(),
             chatDisplayMode = preferences.getString(KEY_CHAT_DISPLAY_MODE, "compact").orEmpty(),
             keywordHighlightingEnabled = preferences.getBoolean(KEY_KEYWORD_HIGHLIGHTING_ENABLED, true),
@@ -63,6 +65,7 @@ class AppSettingsStore(context: Context) {
             .putBoolean(KEY_PORTAL_ENABLED, settings.portalEnabled)
             .putString(KEY_ON_DEVICE_BACKEND, settings.onDeviceBackend)
             .putString(KEY_LITERT_LM_SPECULATIVE_DECODING_MODE, settings.liteRtLmSpeculativeDecodingMode)
+            .putInt(KEY_LLM_TIMEOUT_SECONDS, settings.llmTimeoutSeconds)
             .putString(KEY_LANGUAGE_TAG, settings.languageTag)
             .putString(KEY_CHAT_DISPLAY_MODE, settings.chatDisplayMode)
             .putBoolean(KEY_KEYWORD_HIGHLIGHTING_ENABLED, settings.keywordHighlightingEnabled)
@@ -86,6 +89,7 @@ class AppSettingsStore(context: Context) {
         private const val KEY_PORTAL_ENABLED = "portal_enabled"
         private const val KEY_ON_DEVICE_BACKEND = "on_device_backend"
         private const val KEY_LITERT_LM_SPECULATIVE_DECODING_MODE = "litert_lm_speculative_decoding_mode"
+        private const val KEY_LLM_TIMEOUT_SECONDS = "llm_timeout_seconds"
         private const val KEY_LANGUAGE_TAG = "language_tag"
         private const val KEY_CHAT_DISPLAY_MODE = "chat_display_mode"
         private const val KEY_KEYWORD_HIGHLIGHTING_ENABLED = "keyword_highlighting_enabled"

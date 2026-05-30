@@ -39,6 +39,7 @@ data class SettingsUiState(
     val offlineAirplaneMode: Boolean = false,
     val onDeviceBackend: String = BackendKind.NONE.persistedValue,
     val liteRtLmSpeculativeDecodingMode: String = "auto",
+    val llmTimeoutSeconds: String = "300",
     val languageTag: String = AppLanguage.ENGLISH.tag,
     val chatDisplayMode: String = "compact",
     val keywordHighlightingEnabled: Boolean = true,
@@ -86,6 +87,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             liteRtLmSpeculativeDecodingMode = normalizeSpeculativeDecodingMode(
                 stored.liteRtLmSpeculativeDecodingMode,
             ),
+            llmTimeoutSeconds = stored.llmTimeoutSeconds.toString(),
             languageTag = AppLanguage.fromTag(stored.languageTag).tag,
             chatDisplayMode = normalizeChatDisplayMode(stored.chatDisplayMode),
             keywordHighlightingEnabled = stored.keywordHighlightingEnabled,
@@ -147,6 +149,19 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
     fun updateLiteRtLmSpeculativeDecodingMode(value: String) = _uiState.update {
         it.copy(liteRtLmSpeculativeDecodingMode = normalizeSpeculativeDecodingMode(value))
+    }
+    fun updateLlmTimeoutSeconds(value: String) {
+        _uiState.update { it.copy(llmTimeoutSeconds = value) }
+    }
+    fun saveLlmTimeout() {
+        val timeoutSec = _uiState.value.llmTimeoutSeconds.toIntOrNull() ?: 300
+        settingsStore.save(settingsStore.load().copy(llmTimeoutSeconds = timeoutSec.coerceIn(30, 3600)))
+        _uiState.update {
+            it.copy(
+                llmTimeoutSeconds = timeoutSec.coerceIn(30, 3600).toString(),
+                status = "LLM timeout set to ${timeoutSec.coerceIn(30, 3600)} seconds.",
+            )
+        }
     }
     fun updateChatDisplayMode(value: String) {
         val normalized = normalizeChatDisplayMode(value)

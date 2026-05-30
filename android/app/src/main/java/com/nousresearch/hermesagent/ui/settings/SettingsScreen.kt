@@ -77,6 +77,12 @@ fun SettingsScreen(
                         onSelectLanguage = viewModel::selectLanguage,
                         strings = strings,
                     )
+                    LlmTimeoutCard(
+                        timeoutSeconds = uiState.llmTimeoutSeconds,
+                        onTimeoutChange = viewModel::updateLlmTimeoutSeconds,
+                        onSave = viewModel::saveLlmTimeout,
+                        strings = strings,
+                    )
                     AppearanceCard(
                         chatDisplayMode = uiState.chatDisplayMode,
                         keywordHighlightingEnabled = uiState.keywordHighlightingEnabled,
@@ -568,6 +574,54 @@ private fun localizedOnDeviceSummary(
         trimmed.startsWith("Preferred local model:") ->
             "${strings.preferredLocalModel}: ${trimmed.substringAfter(':').trim()}"
         else -> trimmed
+    }
+}
+
+@Composable
+private fun LlmTimeoutCard(
+    timeoutSeconds: String,
+    onTimeoutChange: (String) -> Unit,
+    onSave: () -> Unit,
+    strings: com.nousresearch.hermesagent.ui.i18n.HermesStrings,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        tonalElevation = 2.dp,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                "LLM Timeout",
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                "Maximum wait time for LLM responses (30–3600 seconds). Default: 300 (5 min).",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = timeoutSeconds,
+                    onValueChange = onTimeoutChange,
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    label = { Text("Seconds") },
+                )
+                Button(onClick = onSave) {
+                    Text("Save")
+                }
+            }
+        }
     }
 }
 

@@ -15,6 +15,7 @@ import com.nousresearch.hermesagent.backend.HermesRuntimeManager
 import com.nousresearch.hermesagent.backend.OnDeviceBackendManager
 import com.nousresearch.hermesagent.data.ConversationStore
 import com.nousresearch.hermesagent.data.HermesNetworkPolicy
+import com.nousresearch.hermesagent.data.AppSettingsStore
 import com.nousresearch.hermesagent.data.StoredConversationAttachment
 import com.nousresearch.hermesagent.data.StoredConversationMessage
 import kotlinx.coroutines.Dispatchers
@@ -218,12 +219,18 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
             if (endpoint.nativeToolCalling) {
                 runCatching {
+                    val llmTimeoutMs = AppSettingsStore(getApplication<Application>())
+                        .load()
+                        .llmTimeoutSeconds
+                        .coerceIn(30, 3600)
+                        .toLong() * 1000L
                     val result = NativeToolCallingChatClient(getApplication<Application>()).send(
                         baseUrl = endpoint.baseUrl,
                         modelName = endpoint.modelName,
                         sessionId = sessionId,
                         userText = text,
                         userContentParts = userContentParts,
+                        llmTimeoutMs = llmTimeoutMs,
                     )
                     conversationStore.updateMessageContent(
                         sessionId = sessionId,
